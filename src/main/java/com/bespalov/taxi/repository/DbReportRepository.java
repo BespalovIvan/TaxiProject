@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class DbReportRepository implements ReportRepository {
-    private final ConnectDb connectDb = new ConnectDb();
+    private final ConnectDb connectDb;
     private static final String SELECT_HISTORY_BY_ID = """
             SELECT d.first_name, d.last_name, sr.shift_date, sr.orders_count, sr.total_revenue
             FROM drivers d
@@ -25,6 +25,10 @@ public class DbReportRepository implements ReportRepository {
             "INSERT INTO orders_history (shift_id,destination,fare_type,price) VALUES (?,?,?,?)";
     private static final String SELECT_DRIVER_BY_ID = "SELECT * FROM drivers WHERE id = ?";
     private static final String INSERT_DRIVERS = "INSERT INTO drivers (first_name,last_name) VALUES (?,?)";
+
+    public DbReportRepository(ConnectDb connectDb) {
+        this.connectDb = connectDb;
+    }
 
     @Override
     public List<ShiftReportDto> getHistoryOrdersByDriverId(int driverId) {

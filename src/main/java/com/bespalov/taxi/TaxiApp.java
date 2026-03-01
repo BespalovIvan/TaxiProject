@@ -1,14 +1,22 @@
 package com.bespalov.taxi;
 
+import com.bespalov.taxi.config.ConnectDb;
 import com.bespalov.taxi.exceptions.TaxiException;
+import com.bespalov.taxi.repository.DbReportRepository;
+import com.bespalov.taxi.repository.ReportRepository;
+import com.bespalov.taxi.service.AuthService;
 import com.bespalov.taxi.service.TaxiService;
+import com.bespalov.taxi.service.impl.AuthServiceImpl;
+import com.bespalov.taxi.service.impl.TaxiServiceImpl;
 
 public class TaxiApp {
-    private static final TaxiService TAXI_SERVICE = new TaxiService();
-
     public static void main(String[] args) {
+        ConnectDb connectDb = new ConnectDb();
+        ReportRepository repository = new DbReportRepository(connectDb);
+        AuthService authService = new AuthServiceImpl(repository);
+        TaxiService taxiService = new TaxiServiceImpl(repository, authService);
         try {
-            TAXI_SERVICE.startShift();
+            taxiService.startShift();
         } catch (TaxiException e) {
             System.out.println(e.getMessage());
         }
